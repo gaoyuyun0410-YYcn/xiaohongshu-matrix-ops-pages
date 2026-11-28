@@ -34,6 +34,7 @@ jobs:
         env:
           DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
           PROMOTION_OWNER_OVERRIDES: ${{ secrets.PROMOTION_OWNER_OVERRIDES }}
+          PROMOTION_ADDITIONS: ${{ secrets.PROMOTION_ADDITIONS }}
           CONFIG_ENCRYPTED_PATH: config.enc.json
           OUTPUT_PATH: site/data.enc.json
           PREVIOUS_DATA_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data.enc.json

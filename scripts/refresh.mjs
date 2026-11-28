@@ -64,7 +64,19 @@ const promotionWithOwner = (promotion) => {
 };
 const ACCOUNT_ID = config.accountId;
 const CHANNELS = config.channels;
-const PROMOTIONS = Array.isArray(config.promotions) ? config.promotions.map(promotionWithOwner) : [];
+const promotionAdditions = process.env.PROMOTION_ADDITIONS
+  ? JSON.parse(process.env.PROMOTION_ADDITIONS)
+  : [];
+if (!Array.isArray(promotionAdditions) || promotionAdditions.some((promotion) => !Array.isArray(promotion) || promotion.length < 3)) {
+  throw new Error("PROMOTION_ADDITIONS must be an array of [name, id, sourceUrl, channelName]");
+}
+const promotionsById = new Map((Array.isArray(config.promotions) ? config.promotions : []).map((promotion) => [promotion[1], promotion]));
+let promotionAdditionsAdded = 0;
+for (const addition of promotionAdditions) {
+  if (!promotionsById.has(addition[1])) promotionAdditionsAdded += 1;
+  promotionsById.set(addition[1], addition);
+}
+const PROMOTIONS = [...promotionsById.values()].map(promotionWithOwner);
 
 async function fetchPreviousPayload() {
   const url = process.env.PREVIOUS_DATA_URL;
@@ -258,4 +270,4 @@ const payload = {
 
 if (!results.some((result) => result.channel.status === "ok") && !previousRows.length) throw new Error("All channel sources failed and no previous deployment is available");
 await writeFile(outputPath, `${JSON.stringify(encrypt(payload))}\n`, { mode: 0o600 });
-console.log(JSON.stringify({ outputPath, fetchedAt, channels: payload.channels.length, promotions: payload.promotions.length, ownerOverrideMatches, ok: results.filter(({ channel }) => channel.status === "ok").length + promotionResults.filter(({ promotion }) => promotion.status === "ok").length, failedSources: sourceFailures.length, rows: rows.length, promotionRows: promotionRows.length }));
+console.log(JSON.stringify({ outputPath, fetchedAt, channels: payload.channels.length, promotions: payload.promotions.length, promotionAdditionsAdded, ownerOverrideMatches, ok: results.filter(({ channel }) => channel.status === "ok").length + promotionResults.filter(({ promotion }) => promotion.status === "ok").length, failedSources: sourceFailures.length, rows: rows.length, promotionRows: promotionRows.length }));
