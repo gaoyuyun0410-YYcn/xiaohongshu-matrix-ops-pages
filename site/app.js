@@ -81,8 +81,10 @@ async function fetchUpstream(kind, item, accountId, fetchedAt) {
     const payload = await response.json();
     if (payload?.code !== 200 || !payload?.data) throw new Error(`source code ${payload?.code ?? "unknown"}`);
     const sourceRows = Array.isArray(payload.data.statistics_list) ? payload.data.statistics_list : [];
+    const itemName = kind === "promotion" ? String(payload.data.valuesName || item.name).trim() : item.name;
     const updatedItem = {
       ...item,
+      name: itemName,
       status: "ok",
       error: null,
       total: sourceTotal(payload.data.statistics_total),
@@ -98,7 +100,7 @@ async function fetchUpstream(kind, item, accountId, fetchedAt) {
       observed_at: fetchedAt,
     } : {
       promotion_id: item.id,
-      promotion_name: item.name,
+      promotion_name: itemName,
       channel_name: item.channelName,
       stat_date: row.statistics_date,
       orders: Number(row.valid_num),

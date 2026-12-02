@@ -158,9 +158,10 @@ async function fetchPromotion([name, id, sourceUrl, channelName], fetchedAt) {
     if (payload?.code !== 200 || !payload?.data) throw new Error(`source code ${payload?.code ?? "unknown"}`);
     const sourceRows = Array.isArray(payload.data.statistics_list) ? payload.data.statistics_list : [];
     const total = payload.data.statistics_total || {};
+    const promotionName = String(payload.data.valuesName || name).trim();
     return {
       promotion: {
-        name,
+        name: promotionName,
         id,
         sourceUrl,
         channelName,
@@ -178,7 +179,7 @@ async function fetchPromotion([name, id, sourceUrl, channelName], fetchedAt) {
       },
       rows: sourceRows.map((row) => ({
         promotion_id: id,
-        promotion_name: name,
+        promotion_name: promotionName,
         channel_name: channelName,
         stat_date: row.statistics_date,
         orders: Number(row.valid_num),
